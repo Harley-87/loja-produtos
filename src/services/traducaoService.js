@@ -20,7 +20,7 @@ const API_URL = 'https://api.mymemory.translated.net/get';
 
 // OPCIONAL: coloque aqui o SEU e-mail para aumentar o limite diário
 // (de 5.000 para 50.000 caracteres/dia). Ex.: 'seuemail@exemplo.com'
-const EMAIL_CONTATO = '';
+const EMAIL_CONTATO = 'harley.4903@aluno.pr.senac.br';
 
 const CHAVE_STORAGE = 'traducoes-v2';
 
