@@ -1,3 +1,4 @@
+// ============================================================
 // services/produtosService.js - ACESSO À API
 // Todas as chamadas HTTP ficam AQUI. As páginas não usam fetch direto:
 // elas só chamam estas funções. Vantagens: código organizado, e se a
@@ -5,6 +6,7 @@
 //
 // Todas as funções são "async": devolvem uma Promise, então quem chama
 // usa await (ou .then). O fetch é assíncrono porque a internet demora.
+// ============================================================
 
 const API_URL = 'https://dummyjson.com/products';
 
@@ -33,6 +35,14 @@ export function listarProdutos() {
 // encodeURIComponent protege caracteres especiais (espaço, &, acento).
 export function buscarProdutos(termo) {
   return requisitar(`${API_URL}/search?q=${encodeURIComponent(termo)}&limit=12`);
+}
+
+// GET /products?select=...  -> só os campos que a faixa de promoções precisa.
+// "select" reduz o tamanho da resposta. O desconto vem em discountPercentage.
+export function listarPromocoes() {
+  return requisitar(
+    `${API_URL}?limit=30&select=id,title,price,discountPercentage,thumbnail`,
+  );
 }
 
 // GET /products/category-list -> devolve um array de textos: ["beauty", ...]

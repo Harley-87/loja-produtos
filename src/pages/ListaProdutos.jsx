@@ -1,3 +1,4 @@
+// ============================================================
 // pages/ListaProdutos.jsx - PÁGINA "/"
 // Requisitos atendidos aqui:
 //  - GET com fetch + useEffect + useState (lista de cards)
@@ -10,6 +11,7 @@
 //  2. A resposta chega -> setProdutos(...) e carregando = false
 //  3. React redesenha a tela com os cards
 //  4. Se o usuário buscar/filtrar, o estado muda -> useEffect roda de novo
+// ============================================================
 import { useState, useEffect } from 'react';
 import CartaoProduto from '../components/CartaoProduto.jsx';
 import Mensagem from '../components/Mensagem.jsx';
@@ -19,6 +21,7 @@ import {
   listarCategorias,
   listarPorCategoria,
 } from '../services/produtosService.js';
+import { traduzirCategoria } from '../utils/categorias.js';
 
 export default function ListaProdutos() {
   // ---- ESTADOS (cada useState guarda um "pedaço" de informação) ----
@@ -109,11 +112,12 @@ export default function ListaProdutos() {
         {/* Busca por texto */}
         <form onSubmit={buscar} role="search">
           <label htmlFor="busca">Buscar produto</label>
+          {/* Input e botão lado a lado; o rótulo fica ACIMA, como na categoria */}
           <div className="linha-busca">
             <input
               id="busca"
               type="text"
-              placeholder="Ex.: phone, mascara..."
+              placeholder="Ex.: phone, laptop..."
               value={texto}
               onChange={(event) => setTexto(event.target.value)}
             />
@@ -126,14 +130,22 @@ export default function ListaProdutos() {
           <label htmlFor="categoria">Categoria</label>
           <select id="categoria" value={categoria} onChange={filtrarCategoria}>
             <option value="">Todas</option>
-            {categorias.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
+            {/* value = slug da API (usado na requisição);
+                texto = tradução. A lista é ordenada pelo nome em português. */}
+            {[...categorias]
+              .sort((a, b) => traduzirCategoria(a).localeCompare(traduzirCategoria(b), 'pt-BR'))
+              .map((c) => (
+                <option key={c} value={c}>
+                  {traduzirCategoria(c)}
+                </option>
+              ))}
           </select>
         </div>
       </div>
+
+      <p className="dica">
+        Dica: a busca entende os nomes dos produtos em inglês (ex.: phone, laptop, lipstick).
+      </p>
 
       {/* Renderização condicional: só aparece o que combina com o estado */}
       {carregando && <Mensagem tipo="carregando" texto="Carregando produtos..." />}

@@ -1,3 +1,4 @@
+// ============================================================
 // pages/NovoProduto.jsx - PÁGINA "/novo"
 // Requisito atendido: formulário CONTROLADO + validação + POST.
 // Segue o mesmo padrão da aula guiada (useState, value/onChange,
@@ -10,11 +11,19 @@
 //  4. Se tudo OK -> POST /products/add com os dados em JSON
 //  5. Sucesso -> mostra a resposta e limpa os campos
 //     Falha   -> mostra mensagem de erro
+// ============================================================
 import { useState } from 'react';
 import Mensagem from '../components/Mensagem.jsx';
 import { criarProduto } from '../services/produtosService.js';
+import { useNotificacao } from '../context/useNotificacao.js';
+import { traduzirCategoria } from '../utils/categorias.js';
+
+// Categorias oferecidas no formulário (slugs que a API aceita).
+const CATEGORIAS = ['beauty', 'fragrances', 'furniture', 'groceries'];
 
 export default function NovoProduto() {
+  const { notificar } = useNotificacao();
+
   // Um useState para cada campo do formulário (campos controlados)
   const [titulo, setTitulo] = useState('');
   const [descricao, setDescricao] = useState('');
@@ -22,13 +31,11 @@ export default function NovoProduto() {
   const [categoria, setCategoria] = useState('');
 
   // Estados da interface
-  const [erro, setErro] = useState(''); // erro de validação OU da API
+  const [erro, setErro] = useState(''); // erro de VALIDAÇÃO (fica junto ao formulário)
   const [enviando, setEnviando] = useState(false); // POST em andamento
-  const [criado, setCriado] = useState(null); // produto devolvido pela API
 
   async function enviarProduto(event) {
     event.preventDefault();
-    setCriado(null);
 
     // ---- VALIDAÇÃO BÁSICA ----
     // trim() tira espaços das pontas: "   " conta como vazio.
@@ -66,16 +73,21 @@ export default function NovoProduto() {
         category: categoria,
       });
 
-      setCriado(resposta); // guarda a resposta para mostrar na tela
+      // Notificação no meio da tela com a resposta da API.
+      notificar(
+        'sucesso',
+        'Produto cadastrado',
+        `"${resposta.title}" recebeu o id ${resposta.id} (simulado: a API não salva de verdade).`,
+      );
 
-      // Limpa os campos (a resposta fica salva em "criado", por isso
-      // continua visível mesmo com o formulário vazio).
+      // Limpa os campos (a notificação já tem os dados, não depende deles).
       setTitulo('');
       setDescricao('');
       setPreco('');
       setCategoria('');
     } catch (e) {
-      setErro(e.message || 'Não foi possível cadastrar o produto.');
+      // Falha de rede/servidor -> notificação de erro no centro da tela.
+      notificar('erro', 'Falha ao cadastrar', e.message || 'Não foi possível cadastrar o produto.');
     } finally {
       setEnviando(false);
     }
@@ -131,10 +143,12 @@ export default function NovoProduto() {
             onChange={(event) => setCategoria(event.target.value)}
           >
             <option value="">Selecione uma categoria</option>
-            <option value="beauty">beauty</option>
-            <option value="fragrances">fragrances</option>
-            <option value="furniture">furniture</option>
-            <option value="groceries">groceries</option>
+            {/* value = slug enviado à API; texto = em português */}
+            {CATEGORIAS.map((c) => (
+              <option key={c} value={c}>
+                {traduzirCategoria(c)}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -143,15 +157,8 @@ export default function NovoProduto() {
         </button>
       </form>
 
-      {/* Feedback ao usuário: erro (alert) e sucesso (status) */}
+      {/* Erros de validação ficam colados ao formulário (role="alert") */}
       {erro && <Mensagem tipo="erro" texto={erro} />}
-
-      {criado && (
-        <Mensagem
-          tipo="sucesso"
-          texto={`Produto "${criado.title}" cadastrado (simulado) com id ${criado.id}, categoria ${criado.category}, preço US$ ${criado.price}.`}
-        />
-      )}
     </section>
   );
 }

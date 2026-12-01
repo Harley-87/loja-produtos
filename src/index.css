@@ -30,6 +30,7 @@ select:focus-visible, textarea:focus-visible {
 
 /* ---------- Cabeçalho e menu ---------- */
 .cabecalho {
+  font-family: 'Poppins', system-ui, Arial, sans-serif;   /* fonte moderna do cabeçalho */
   display: flex;
   flex-wrap: wrap;           /* quebra linha em telas pequenas */
   justify-content: space-between;
@@ -38,21 +39,83 @@ select:focus-visible, textarea:focus-visible {
   padding: 0.75rem 1rem;
   background: var(--cor-principal);
 }
-.logo { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-weight: bold; font-size: 1.15rem; color: #fff; }
+.logo { display: flex; align-items: center; gap: 0.6rem; margin: 0; font-weight: 600; font-size: 1.2rem; letter-spacing: 0.3px; color: #fff; }
 .cabecalho nav { display: flex; gap: 1rem; }
-.cabecalho nav a { color: #fff; padding: 0.25rem 0.5rem; border-radius: 4px; }
-.cabecalho nav a.active { background: rgba(255, 255, 255, 0.25); font-weight: bold; }
+.cabecalho nav a { color: #fff; padding: 0.3rem 0.75rem; border-radius: 999px; font-weight: 500; font-size: 0.95rem; text-decoration: none; }
+.cabecalho nav a:hover { background: rgba(255, 255, 255, 0.15); }
+.cabecalho nav a.active { background: rgba(255, 255, 255, 0.25); font-weight: 600; }
 
 /* ---------- Conteúdo ---------- */
+/* Layout em coluna que ocupa a tela toda (100dvh = altura visível da janela):
+   topo e rodapé não rolam; só a área do meio (.rolagem) rola. */
+.app { height: 100dvh; display: flex; flex-direction: column; }
+.cabecalho, .faixa, .rodape { flex: none; }       /* tamanho fixo, não encolhem */
+.rolagem { flex: 1; overflow-y: auto; }           /* ocupa o espaço que sobra */
 .conteudo { max-width: 1000px; margin: 0 auto; padding: 1rem; }
-.rodape { text-align: center; padding: 1rem; font-size: 0.85rem; }
+.rodape {
+  text-align: center;
+  padding: 0.5rem 1rem;
+  font-size: 0.85rem;
+  background: #fff;
+  border-top: 1px solid #d1d5db;
+}
+.rodape p { margin: 0; }
+
+/* ---------- Faixa de promoções (giro contínuo para a direita) ---------- */
+.faixa { display: flex; align-items: center; background: #0f172a; color: #fff; }
+.faixa-rotulo {
+  font-family: 'Poppins', system-ui, Arial, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+  flex: none;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  background: #f59e0b;
+  color: #1f2937;
+  font-weight: bold;
+  position: relative;
+  z-index: 1;                 /* fica por cima dos itens que passam */
+}
+.faixa-janela { flex: 1; overflow: hidden; }   /* esconde o que sai da faixa */
+.faixa-trilho {
+  display: flex;
+  width: max-content;         /* largura = soma de todos os itens */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  animation: girar 80s linear infinite;
+}
+/* Pausa ao passar o mouse ou focar com o teclado (acessibilidade) */
+.faixa:hover .faixa-trilho, .faixa:focus-within .faixa-trilho { animation-play-state: paused; }
+.faixa-item { flex: none; padding-right: 2.5rem; }   /* padding (e não gap) mantém as duas metades idênticas */
+.faixa-item a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  color: #fff;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.faixa-item img { border-radius: 4px; background: #fff; object-fit: contain; }
+.faixa-desconto { background: #dc2626; padding: 0 0.4rem; border-radius: 4px; font-weight: bold; font-size: 0.85rem; }
+.faixa-preco { color: #fbbf24; font-weight: bold; }
+/* A fila tem 2 cópias da lista: andar 50% = andar uma lista inteira.
+   De -50% até 0 o movimento é para a DIREITA; ao reiniciar, não se nota. */
+@keyframes girar { from { transform: translateX(-50%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .faixa-trilho { animation: none; }
+  .faixa-janela { overflow-x: auto; }   /* quem prefere sem movimento rola à mão */
+}
 
 /* ---------- Filtros ---------- */
 .filtros { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1rem; margin-bottom: 1rem; }
 .linha-busca { display: flex; gap: 0.5rem; }
 .linha-busca input { width: auto; }
-.filtros select { min-width: 200px; }
 .linha-busca input, .filtros select { height: 2.5rem; }
+.linha-busca button { height: 2.5rem; padding-top: 0; padding-bottom: 0; }
+.filtros select { min-width: 200px; }
 
 /* ---------- Formulários ---------- */
 label { display: block; font-weight: 600; }
@@ -64,6 +127,7 @@ input, select, textarea {
   font: inherit;
 }
 .formulario { display: grid; gap: 1rem; }
+/* Coluna estreita centralizada (título, formulário e mensagens juntos) */
 .pagina-estreita { max-width: 480px; margin: 0 auto; }
 .pagina-estreita h1 { text-align: center; }
 
@@ -78,6 +142,7 @@ button {
 }
 button:disabled { opacity: 0.6; cursor: not-allowed; }
 button.perigo { background: var(--cor-erro); }
+button.secundario { background: #e5e7eb; color: var(--cor-texto); }
 
 /* ---------- Mensagens (carregando / erro / sucesso) ---------- */
 .mensagem { padding: 0.75rem 1rem; border-radius: 4px; background: #e5e7eb; }
@@ -86,15 +151,93 @@ button.perigo { background: var(--cor-erro); }
 
 /* ---------- Grade de cards: 1 coluna no celular, mais colunas em telas maiores ---------- */
 .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
-.cartao { background: #fff; border-radius: 8px; padding: 1rem; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); }
+.cartao { background: #fff; border-radius: 8px; padding: 1rem; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12); transition: transform 0.15s, box-shadow 0.15s; }
+.cartao:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16); }
+@media (prefers-reduced-motion: reduce) { .cartao { transition: none; } .cartao:hover { transform: none; } }
 .cartao img { width: 100%; height: 160px; object-fit: contain; }
 .cartao h2 { font-size: 1rem; margin: 0.5rem 0 0; }
-.categoria { color: #6b7280; margin: 0.25rem 0; text-transform: capitalize; }
+.categoria { color: #6b7280; margin: 0.25rem 0; }
+.traduzindo { opacity: 0.55; }   /* texto ainda em inglês, aguardando a tradução */
+.dica { margin: 0 0 1rem; font-size: 0.85rem; color: #6b7280; }
 .preco { font-weight: bold; color: var(--cor-principal); }
+.marca { margin: 0.25rem 0; }
 
 /* ---------- Detalhe: coluna no celular, duas colunas em telas largas ---------- */
 .detalhe { display: grid; gap: 1rem; background: #fff; padding: 1rem; border-radius: 8px; margin-top: 1rem; }
 .detalhe img { width: 100%; max-width: 320px; margin: 0 auto; }
 @media (min-width: 700px) {
   .detalhe { grid-template-columns: 320px 1fr; }
+}
+
+/* ---------- Notificação no meio da tela ---------- */
+.notificacao-camada {
+  position: fixed;
+  inset: 0;                   /* cobre a tela toda */
+  display: grid;
+  place-items: center;        /* centraliza o cartão */
+  pointer-events: none;       /* cliques passam para a página */
+  z-index: 50;
+}
+.notificacao {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+  width: min(92vw, 420px);
+  padding: 1.25rem 1.25rem 1.5rem;
+  background: #fff;
+  border-radius: 12px;
+  border-top: 5px solid var(--cor-sucesso);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  pointer-events: auto;       /* o cartão em si recebe cliques */
+  animation: aparecer 0.25s ease-out;
+}
+.notificacao.erro { border-top-color: var(--cor-erro); }
+.notificacao-icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: #dcfce7;
+  color: var(--cor-sucesso);
+  font-size: 1.25rem;
+  font-weight: bold;
+}
+.notificacao.erro .notificacao-icone { background: #fee2e2; color: var(--cor-erro); }
+.notificacao-texto { flex: 1; }
+.notificacao-texto h2 { margin: 0 0 0.25rem; font-size: 1.1rem; }
+.notificacao-texto p { margin: 0; }
+.notificacao-fechar { padding: 0 0.5rem; background: transparent; color: #6b7280; font-size: 1.5rem; line-height: 1; }
+.notificacao-barra {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 4px;
+  width: 100%;
+  background: var(--cor-sucesso);
+  border-radius: 0 0 12px 12px;
+  transform-origin: left;
+  animation: encolher 4s linear forwards;   /* mesma duração do timer (4 s) */
+}
+.notificacao.erro .notificacao-barra { background: var(--cor-erro); }
+@keyframes aparecer { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+@keyframes encolher { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+
+/* ---------- Modal de confirmação (<dialog>) ---------- */
+.modal {
+  width: min(92vw, 400px);
+  padding: 1.5rem;
+  border: 0;
+  border-radius: 12px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+  animation: aparecer 0.2s ease-out;
+}
+.modal::backdrop { background: rgba(15, 23, 42, 0.55); }   /* fundo escurecido */
+.modal h2 { margin: 0 0 0.5rem; }
+.modal-botoes { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.25rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .notificacao, .modal { animation: none; }
 }
