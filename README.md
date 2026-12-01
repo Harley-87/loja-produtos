@@ -9,7 +9,7 @@ Tecnologias para Internet (Faculdade Senac Cascavel). Ela consome o recurso
 **Produtos** da API pública [DummyJSON](https://dummyjson.com/docs/products).
 Só o front-end foi desenvolvido: não há backend nem persistência de dados.
 
-**Integrantes:** Alexys e Harley
+**Integrantes:** Alexis e Harley
 
 ## Objetivo
 
